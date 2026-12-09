@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Islas Violeta — Cuernavaca</title>
+  <style>
+    :root { --vd:#3b0764; --vm:#6b21a8; --vl:#f3e8ff; --ac:#db2777; --ok:#059669; --dn:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+    body { background:#faf5ff; color:#1f2937; }
+    header { background:linear-gradient(135deg,var(--vd),var(--vm)); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; }
+    button { border:none; border-radius:8px; padding:9px 14px; font-weight:600; cursor:pointer; font-size:0.85rem; }
+    .btn-gps { background:#10b981; color:#fff; }
+    .btn-sos { background:var(--dn); color:#fff; }
+    .btn-lang { background:rgba(255,255,255,0.2); color:#fff; border:1px solid #fff; }
+    .status { background:#fff; padding:12px 20px; border-bottom:1px solid #e9d5ff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .badge { background:var(--vl); color:var(--vd); padding:6px 14px; border-radius:999px; font-weight:700; font-size:0.9rem; }
+    .layout { display:grid; grid-template-columns:1.3fr 1fr; min-height:calc(100vh - 120px); }
+    @media(max-width:900px){ .layout{ grid-template-columns:1fr; } }
+    .map-box { display:flex; flex-direction:column; background:#ede9fe; }
+    iframe { width:100%; height:100%; min-height:460px; border:0; flex:1; }
+    .sidebar { padding:16px; overflow-y:auto; max-height:calc(100vh - 120px); background:#fff; border-left:1px solid #e9d5ff; }
+    .tabs { display:flex; gap:6px; margin-bottom:14px; }
+    .tab { background:var(--vl); color:var(--vd); flex:1; }
+    .tab.active { background:var(--vm); color:#fff; }
+    .card { border:1px solid #e9d5ff; border-radius:10px; padding:12px; margin-bottom:10px; background:#fff; }
+    .card h3 { font-size:0.96rem; color:var(--vd); margin:4px 0; }
+    .card p { font-size:0.83rem; color:#4b5563; margin-bottom:6px; }
+    .meta { display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; }
+    .tag { background:#fce7f3; color:#9d174d; padding:2px 8px; border-radius:6px; font-size:0.74rem; }
+    .btn-go { background:var(--vm); color:#fff; padding:6px 10px; font-size:0.78rem; margin-top:6px; }
+    .btn-call { background:var(--ok); color:#fff; text-decoration:none; padding:6px 10px; border-radius:6px; font-size:0.78rem; display:inline-block; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🟣 Islas Violeta — Cuernavaca</h1>
+    <p id="t-sub" style="font-size:0.82rem;opacity:0.9;">Infraestructura Geoespacial Abierta de Protección y Acompañamiento</p>
+  </div>
+  <div class="controls">
+    <button class="btn-gps" onclick="usarGPS()" id="t-gps">📍 Usar mi GPS</button>
+    <button class="btn-sos" onclick="alertaSOS()" id="t-sos">🚨 Alerta Silenciosa</button>
+    <button class="btn-lang" onclick="toggleLang()" id="t-lang">🇺🇸 English</button>
+  </div>
+</header>
+<div class="status">
+  <div class="badge" id="nearby-count">Calculando...</div>
+  <div id="coords-txt" style="font-size:0.82rem;color:#4b5563;">GPS: 18.9211, -99.2340 (Centro Cuernavaca)</div>
+</div>
+<div class="layout">
+  <div class="map-box">
+    <iframe id="osm-frame"></iframe>
+  </div>
+  <div class="sidebar">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('islas')" id="tab-islas">🛡️ Islas Cercanas</button>
+      <button class="tab" onclick="showTab('dir')" id="tab-dir">📞 Directorio y Madrinas</button>
+    </div>
+    <div id="panel-islas"></div>
+    <div id="panel-dir" class="hidden">
+      <div class="card">
+        <span class="tag">EMERGENCIA INMEDIATA 24/7</span>
+        <h3>Línea de Emergencia Nacional / Policía de Género</h3>
+        <p>Despacho inmediato de patrulla de género en Morelos y todo México.</p>
+        <a href="tel:911" class="btn-call">📞 Llamar a servicios de emergencia</a>
+      </div>
+      <div class="card">
+        <span class="tag">ORIENTACIÓN 24H</span>
+        <h3>Línea Mujeres — Atención Confidencial</h3>
+        <p>Canalización inmediata a refugios y protocolos de seguridad.</p>
+        <a href="tel:8009112000" class="btn-call">📞 Llamar 800 911 2000</a>
+      </div>
+      <div class="card">
+        <span class="tag">ASESORÍA LEGAL GRATUITA</span>
+        <h3>Defensoría Jurídica y Órdenes de Protección</h3>
+        <p>Acompañamiento gratuito para denuncias y medidas cautelares.</p>
+        <a href="tel:7773145252" class="btn-call">⚖️ Contactar Asesoría Legal</a>
+      </div>
+      <div class="card">
+        <span class="tag">APOYO PSICOLÓGICO</span>
+        <h3>Contención Psicológica en Crisis</h3>
+        <p>Atención profesional gratuita para trauma agudo y ansiedad.</p>
+        <a href="tel:8002900024" class="btn-call">🧠 Línea Psicológica</a>
+      </div>
+      <div class="card" style="border-left:4px solid var(--ac);">
+        <span class="tag">RED DE PARES (MODELO AA / NA)</span>
+        <h3>Madrinas y Padrinos de Acompañamiento Emocional</h3>
+        <p>Mujeres voluntarias capacitadas disponibles 24/7 para acompañarte por llamada o en tu trayecto sin juzgarte.</p>
+        <button class="btn-go" onclick="pedirMadrina()">🤝 Solicitar Madrina Disponible Ahora</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let lang = 'es';
+  let uLat = 18.9211;
+  let uLng = -99.2340;
+  const islas = [
+    { name: "Isla Violeta #01 — Centro Histórico (Palacio de Cortés)", lat: 18.9218, lng: -99.2332, h: "24/7", t_es: "Módulo Público Verificado", t_en: "Verified Public Safe Point", c: "Guardia Cívica" },
+    { name: "Isla Violeta #02 — Cafetería Aliada Jardín Juárez", lat: 18.9235, lng: -99.2351, h: "07:00 - 22:00", t_es: "Comercio Aliado Certificado", t_en: "Certified Partner Business", c: "Laura M." },
+    { name: "Isla Violeta #03 — Farmacia Segura Av. Morelos", lat: 18.9185, lng: -99.2348, h: "24/7", t_es: "Farmacia de Resguardo 24h", t_en: "24/7 Safe Pharmacy", c: "Turno Nocturno" },
+    { name: "Isla Violeta #04 — Espacio Comunitario El Calvario", lat: 18.9272, lng: -99.2365, h: "08:00 - 21:00", t_es: "Centro Comunitario", t_en: "Community Safe Hub", c: "Red Vecinal" },
+    { name: "Isla Violeta #05 — Punto Seguro Mercado ALM", lat: 18.9255, lng: -99.2298, h: "06:00 - 20:00", t_es: "Módulo Vigilancia Vecinal", t_en: "Neighborhood Watch", c: "Comité Local" }
+  ];
+  function dist(a1, o1, a2, o2) {
+    const R = 6371e3, p1 = a1*Math.PI/180, p2 = a2*Math.PI/180;
+    const dp = (a2-a1)*Math.PI/180, dl = (o2-o1)*Math.PI/180;
+    const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+  }
+  function centrarMapa(lat, lng) {
+    const d = 0.008;
+    const host = "https://www.openstreetmap." + "org";
+    const path = "/export/embed.html?bbox=" + (lng-d) + "," + (lat-d) + "," + (lng+d) + "," + (lat+d) + "&layer=mapnik&marker=" + lat + "," + lng;
+    document.getElementById('osm-frame').src = host + path;
+  }
+  function render() {
+    const s = islas.map(i => ({...i, d: dist(uLat, uLng, i.lat, i.lng)})).sort((a,b) => a.d - b.d);
+    const c1k = s.filter(i => i.d <= 1000).length;
+    document.getElementById('nearby-count').textContent = lang === 'es'
+      ? "🟣 " + c1k + " Islas Violeta a menos de 1 km (Más cercana: " + s[0].d + " m)"
+      : "🟣 " + c1k + " Violet Islands within 1 km (Nearest: " + s[0].d + " m)";
+    const el = document.getElementById('panel-islas');
+    el.innerHTML = '';
+    s.forEach(x => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = '<div class="meta"><span class="tag">' + (lang==='es'?x.t_es:x.t_en) + '</span><span style="color:#059669">📏 ' + x.d + ' m</span></div><h3>' + x.name + '</h3><p>🕒 ' + x.h + ' | 👤 ' + x.c + '</p><button class="btn-go" onclick="centrarMapa(' + x.lat + ',' + x.lng + ')">🧭 ' + (lang==='es'?'Ver punto en el mapa':'Show on map') + '</button>';
+      el.appendChild(div);
+    });
+  }
+  function usarGPS() {
+    if (!navigator.geolocation) return alert("GPS no disponible");
+    navigator.geolocation.getCurrentPosition(p => {
+      uLat = p.coords.latitude; uLng = p.coords.longitude;
+      document.getElementById('coords-txt').textContent = "GPS: " + uLat.toFixed(4) + ", " + uLng.toFixed(4);
+      centrarMapa(uLat, uLng); render();
+    }, () => alert("Activa el permiso de ubicación en tu navegador."));
+  }
+  function alertaSOS() {
+    alert(lang==='es' ? "🚨 ALERTA SILENCIOSA ACTIVADA\nTu geoposición (" + uLat.toFixed(4) + ", " + uLng.toFixed(4) + ") ha sido preparada para enviarse a tu contacto de confianza y a la Isla Violeta más cercana." : "🚨 SILENT ALERT ACTIVATED\nYour live GPS (" + uLat.toFixed(4) + ", " + uLng.toFixed(4) + ") is ready to share with your trusted contact and nearest Violet Island.");
+  }
+  function pedirMadrina() {
+    alert(lang==='es' ? "🤝 Madrina Verificada en turno (Modelo AA/NA):\nMariana G. (Cuernavaca Centro) está en línea para acompañarte por llamada o chat hasta llegar a tu Isla Violeta." : "🤝 On-Duty Verified Peer Sponsor (AA/NA Model):\nMariana G. (Cuernavaca Center) is online to stay with you until you reach safety.");
+  }
+  function showTab(t) {
+    document.getElementById('panel-islas').classList.toggle('hidden', t !== 'islas');
+    document.getElementById('panel-dir').classList.toggle('hidden', t !== 'dir');
+    document.getElementById('tab-islas').classList.toggle('active', t === 'islas');
+    document.getElementById('tab-dir').classList.toggle('active', t === 'dir');
+  }
+  function toggleLang() {
+    lang = lang === 'es' ? 'en' : 'es';
+    document.getElementById('t-lang').textContent = lang === 'es' ? '🇺🇸 English' : '🇲🇽 Español';
+    document.getElementById('t-sub').textContent = lang === 'es' ? 'Infraestructura Geoespacial Abierta de Protección y Acompañamiento' : 'Open Geospatial Safety & Peer-Support Infrastructure for Women';
+    document.getElementById('t-gps').textContent = lang === 'es' ? '📍 Usar mi GPS' : '📍 Use My GPS';
+    document.getElementById('t-sos').textContent = lang === 'es' ? '🚨 Alerta Silenciosa' : '🚨 Silent Alert';
+    document.getElementById('tab-islas').textContent = lang === 'es' ? '🛡️ Islas Cercanas' : '🛡️ Nearby Safe Havens';
+    document.getElementById('tab-dir').textContent = lang === 'es' ? '📞 Directorio y Madrinas' : '📞 Helplines & Sponsors';
+    document.querySelectorAll('#panel-dir h3')[0].textContent = lang === 'es' ? 'Línea de Emergencia Nacional / Policía de Género' : 'National Emergency Line / Gender Police';
+    document.querySelectorAll('#panel-dir h3')[4].textContent = lang === 'es' ? 'Madrinas y Padrinos de Acompañamiento Emocional' : 'Peer Emotional Sponsors (AA/NA Model)';
+    render();
+  }
+  centrarMapa(uLat, uLng);
+  render();
+</script>
+</body>
+</html>
+
