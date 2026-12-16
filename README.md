@@ -1,52 +1,49 @@
-# IslasVioletas (Violet Islands)
+# IslasVioletas
 
-An open, self-hostable standard and map that lets any community list verified safe places and public support services for women, without tracking anyone.
+An open-source, self-hostable map and data standard that lets any community list verified safe places and public support lines for women, without tracking anyone.
 
-> **Status: concept stage.** There is no working software in this repository yet. This page describes what IslasVioletas is meant to be and the principles it will follow. Nothing here is a finished product.
+> **Status: early prototype.** The live page is a clickable demo with fictional data. No real places are verified yet, and it is not a service. In an emergency, call 911.
+
+**Live demo:** https://alguna969-ship-it.github.io/islas-violeta/
 
 ## The problem
 
-A woman who feels unsafe in the street often cannot quickly find which nearby shop, clinic or public office can give her a safe place to wait and call for help. Existing lists are scattered, closed, or tied to a single platform or app.
+A woman facing street harassment, stalking or violence loses critical seconds looking for help. Commercial maps rank businesses, not safety, and public directories of safe places and support lines are scattered, unverified or closed.
 
 ## The idea
 
-An **island** is a place (a shop, a clinic, a public office, an organization) that has chosen to offer a safe, calm place to wait for help. IslasVioletas has three parts:
-
-1. **An open data standard** that describes an island or a support service: what it is, its hours, its protocol, who verified it and when, and only coarse location.
-2. **A self-hostable reference implementation**: a web map and API that any NGO, municipality or collective can run on its own.
-3. **Guidelines** on privacy, safety and verification for people who offer shelter.
-
-When a woman opens the app feeling unsafe, the nearest verified islands appear right away, together with emergency, psychological, emotional and legal support lines.
+- An **isla** is a verified safe place (a shop, a public office, a community space) where a woman can wait calmly for help. It offers a safe place to wait, not physical protection.
+- When a woman feels unsafe and opens the app, the nearest verified islas appear immediately.
+- The same screen lists public support lines: emergency, legal, and psychological and emotional care.
+- Anyone can host their own instance. Organizations verify the islas in their own city.
 
 ## Principles
 
-- **No tracking.** The list of a city is downloaded to the device and distances are calculated there. Her position is never sent to a server or stored.
-- **No account needed** to look at the map.
-- **Works offline** once the city's list is on the phone.
-- **Verified locally.** Islands are verified by local organizations, not by the platform, and every record shows who verified it and when.
-- **Minimal data.** Only what is needed to find and trust a place.
-- **Not a replacement for emergency services.** In an emergency, call 911 first. An island offers a safe place to wait; it does not offer physical protection.
+- **No tracking.** The city's list is downloaded and distances are calculated on the phone. Her location is never sent or stored. It keeps working without internet.
+- **Verified and transparent.** Every isla and every phone number shows its source, who verified it and when.
+- **Open.** Free software under the MIT license, an open data format, and no vendor lock-in.
+- **Honest limits.** It never replaces 911 or emergency services.
+- **Independent.** It does not depend on any commercial app. VigíaCuadra, my separate paid neighborhood alert app, could use it, but nobody needs VigíaCuadra to use IslasVioletas.
 
-## Draft data model (fictional example)
+## Draft data model
 
-This is a sketch to discuss, not a final specification. All data below is invented.
+All values below are fictional.
 
 ```json
 {
-  "id": "isla-0001",
-  "type": "shop",
+  "type": "isla",
   "name": "Example Pharmacy (fictional)",
-  "area": "Fictional Neighborhood, Example City",
-  "hours": "Mon-Sat 09:00-21:00",
-  "protocol": "Staff offer a seat, a phone call and quiet while help arrives.",
-  "verified_by": "Example Women's Collective (fictional)",
-  "verified_on": "2027-01-15"
+  "lat": 18.9186,
+  "lng": -99.2342,
+  "hours": "Mon-Sat 9:00-21:00",
+  "verified_by": "Example Women's Organization",
+  "last_verified": "2027-01-15"
 }
 ```
 
 ```json
 {
-  "id": "linea-0001",
+  "type": "support_line",
   "kind": "psychological",
   "name": "Example Support Line (fictional)",
   "number": "000 000 0000",
@@ -60,20 +57,16 @@ Every support line must carry its source and the date it was last checked.
 
 ## Planned roadmap
 
-- **v0.1:** data standard and privacy principles, public discussion.
-- **Reference implementation:** web map, API and verification workflow.
-- **Pilot:** a small verified network in Cuernavaca, Morelos, Mexico, built with local organizations.
-- **v1.0:** documentation in Spanish and English and a deployment guide for other cities.
+- **v0.1:** open data standard, privacy principles and verification protocol, with public discussion.
+- **Reference implementation:** a lightweight Progressive Web App for mid-range phones and low bandwidth.
+- **Pilot:** a small verified network in Cuernavaca, Morelos, Mexico, built with local women's organizations.
+- **v1.0:** documentation in Spanish and English, a self-hosting guide and a replication playbook.
 
 Dates will be published here when they are confirmed.
 
-## Relationship to VigíaCuadra
-
-IslasVioletas started from my work on [VigíaCuadra](https://vigiacuadra.com), a community alert app. VigíaCuadra could use IslasVioletas, but nobody needs VigíaCuadra to use IslasVioletas. The standard and the code are meant to stay independent and free.
-
 ## License
 
-To be defined before the first release. The intention is an open license for both the code and the data standard.
+MIT. See [LICENSE](LICENSE).
 
 ## Contributing
 
@@ -87,4 +80,4 @@ Ideas, questions and criticism are welcome, especially from organizations that s
 
 ## Resumen en español
 
-IslasVioletas es una herramienta abierta e independiente para que cualquier comunidad registre lugares seguros verificados y teléfonos de apoyo para mujeres, sin rastrear a nadie. Está en etapa de concepto: todavía no hay software. Al abrir la app, aparecen de inmediato las islas verificadas más cercanas, calculadas en el propio teléfono. No sustituye al 911: ante una emergencia, llama primero al 911.
+IslasVioletas es una herramienta abierta e independiente para que cualquier comunidad registre lugares seguros verificados y teléfonos de apoyo para mujeres, sin rastrear a nadie. Está en etapa de prototipo: la página es una demo con datos ficticios y todavía no hay lugares reales verificados. Al abrir la app, aparecen de inmediato las islas verificadas más cercanas, calculadas en el propio teléfono. Una isla ofrece un lugar seguro para esperar ayuda, no protección física. No sustituye al 911: ante una emergencia, llama primero al 911.
